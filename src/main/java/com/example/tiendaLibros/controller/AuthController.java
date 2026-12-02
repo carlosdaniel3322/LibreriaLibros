@@ -1,6 +1,8 @@
 package com.example.tiendaLibros.controller;
 
 import com.example.tiendaLibros.service.TokenService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -19,7 +21,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.username(), request.password())
         );
@@ -27,6 +29,8 @@ public class AuthController {
         return new LoginResponse(token);
     }
 
-    public record LoginRequest(String username, String password) {}
+    public record LoginRequest(
+            @NotBlank(message = "el usuario es obligatorio") String username,
+            @NotBlank(message = "la contraseña es obligatoria") String password) {}
     public record LoginResponse(String accessToken) {}
 }

@@ -55,6 +55,41 @@ class SeguridadControllerTest {
 	}
 
 	@Test
+	void debeDevolver401CuandoLasCredencialesSonInvalidas() throws Exception {
+		mockMvc.perform(post("/api/auth/login")
+					.contentType("application/json")
+					.content("""
+							{
+							  "username": "lector",
+							  "password": "incorrecta"
+							}
+							"""))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.status").value(401))
+				.andExpect(jsonPath("$.path").value("/api/auth/login"));
+	}
+
+	@Test
+	void debeDevolver400CuandoElLoginLlegaVacio() throws Exception {
+		mockMvc.perform(post("/api/auth/login")
+					.contentType("application/json")
+					.content("{}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.status").value(400))
+				.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("username")));
+	}
+
+	@Test
+	void debeDevolver500CuandoOcurreUnErrorNoControlado() throws Exception {
+		when(libroService.listarLibros()).thenThrow(new RuntimeException("fallo inesperado"));
+
+		mockMvc.perform(get("/api/libros").with(user("lector").roles("LECTOR")))
+				.andExpect(status().isInternalServerError())
+				.andExpect(jsonPath("$.status").value(500))
+				.andExpect(jsonPath("$.message").value("Error interno del servidor"));
+	}
+
+	@Test
 	void debeRechazarRutaProtegidaSinToken() throws Exception {
 		mockMvc.perform(get("/api/libros"))
 				.andExpect(status().isUnauthorized());
