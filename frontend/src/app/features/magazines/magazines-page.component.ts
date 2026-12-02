@@ -25,7 +25,7 @@ export class MagazinesPageComponent implements OnInit {
   openCreate() { this.selected = null; this.formOpen = true; this.message = ''; }
   edit(magazine: Revista) { this.selected = magazine; this.formOpen = true; this.message = ''; }
   closeForm() { this.formOpen = false; this.selected = null; }
-  save(payload: RevistaPayload) { this.catalog.saveMagazine(payload, this.selected?.id).subscribe({ next: () => { this.notify(this.selected ? 'Revista actualizada.' : 'Revista creada.'); this.closeForm(); this.load(); }, error: () => this.notify('No se pudo guardar la revista.', true) }); }
+  save(payload: RevistaPayload) { this.catalog.saveMagazine(payload, this.selected?.id).subscribe({ next: () => { this.notify(this.selected ? 'Revista actualizada.' : 'Revista creada.'); this.closeForm(); this.load(); }, error: (error) => this.notify(error.status === 409 ? 'El ISSN ya está registrado.' : 'No se pudo guardar la revista.', true) }); }
   remove(magazine: Revista) { if (!confirm(`¿Eliminar "${magazine.titulo}"?`)) return; this.catalog.deleteMagazine(magazine.id).subscribe({ next: () => { this.notify('Revista eliminada.'); this.load(); }, error: () => this.notify('No se pudo eliminar la revista.', true) }); }
   private notify(message: string, isError = false) { this.message = message; this.isError = isError; }
 }

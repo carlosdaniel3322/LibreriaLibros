@@ -27,6 +27,6 @@ export class LoginPageComponent {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.loading = true; this.error = '';
     const { username, password } = this.form.getRawValue();
-    this.auth.login(username, password).subscribe({ next: () => void this.router.navigateByUrl('/'), error: () => { this.error = 'Credenciales inválidas o API no disponible.'; this.loading = false; } });
+    this.auth.login(username, password).subscribe({ next: () => void this.router.navigateByUrl('/'), error: () => { this.error = 'Contraseña incorrecta.'; this.loading = false; } });
   }
 }
